@@ -7,8 +7,8 @@
   // The Portuguese text lives in the HTML; English comes from data-en, data-en-alt and data-en-label.
   var TEXT = [['data-en', null], ['data-en-alt', 'alt'], ['data-en-label', 'aria-label']];
   var META = {
-    pt: { title: 'The Architect — Cibersegurança e software', desc: 'Cibersegurança e software: construo sistemas e testo-os até partirem.' },
-    en: { title: 'The Architect — Cybersecurity & software', desc: 'Cybersecurity and software: I build systems and test them until they break.' }
+    pt: { title: 'Samuel Rocha — Cibersegurança e software', desc: 'Samuel Rocha (The Architect). Cibersegurança e software: construo sistemas e testo-os até partirem.' },
+    en: { title: 'Samuel Rocha — Cybersecurity & software', desc: 'Samuel Rocha (The Architect). Cybersecurity and software: I build systems and test them until they break.' }
   };
 
   function setLang(lang) {

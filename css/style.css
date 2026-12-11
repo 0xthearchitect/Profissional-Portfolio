@@ -1,5 +1,5 @@
 /* =========================================================
-   The Architect — Portfolio
+   Samuel Rocha (The Architect) — Portfolio
    Black, cream (#fff8d0) and the two real logos.
    ========================================================= */
 :root {
@@ -57,8 +57,10 @@ button { font: inherit; color: inherit; }
 /* ---------- Hero ---------- */
 .hero { min-height: calc(100vh - 92px); min-height: calc(100svh - 92px); display: grid; grid-template-columns: minmax(0, 820px) minmax(0, 1fr); align-items: center; gap: 24px; padding-bottom: 48px; }
 .hero-text { display: flex; flex-direction: column; gap: 36px; }
-.hero-title { margin: 0; line-height: 0; }
-.hero-title img { width: 100%; height: auto; margin: -5.4% 0 -6.3% -1.7%; }
+.hero-name { display: flex; flex-direction: column; gap: 20px; }
+/* The wordmark PNG has transparent padding; the negative margins trim it */
+.hero-alias { display: block; width: min(300px, 70%); height: auto; margin: -16px 0 -18px -6px; }
+.hero-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(64px, 9.2vw, 132px); line-height: .95; letter-spacing: .01em; text-shadow: 3px 3px 0 #000, 6px 6px 0 var(--cream); }
 .hero-intro { margin: 0; max-width: 580px; font-size: clamp(19px, 1.6vw, 22px); color: var(--soft); }
 .hero-mark { justify-self: center; width: min(436px, 100%); height: auto; }
 .hero-where { margin: -20px 0 0; font-size: 14px; color: var(--muted); }
