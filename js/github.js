@@ -7,9 +7,7 @@
   var username = data.username || '0xthearchitect';
   // The projects on the page, as "owner/name"; star counts are matched case-insensitively.
   var featured = Array.prototype.map.call(document.querySelectorAll('[data-repo]'), function (el) { return el.dataset.repo; });
-  var status = document.getElementById('github-status');
   var syncedAt = 0;
-  var state = 'none'; // none | saved | live | stale
 
   var shown = {};
   function count(id, value) {
@@ -32,17 +30,6 @@
       var en = document.documentElement.lang === 'en';
       el.setAttribute('aria-label', n + (en ? (n === 1 ? ' star' : ' stars') + ' on GitHub' : (n === 1 ? ' estrela' : ' estrelas') + ' no GitHub'));
     });
-  }
-
-  function showStatus() {
-    var en = document.documentElement.lang === 'en';
-    var when = syncedAt ? new Date(syncedAt).toLocaleDateString(en ? 'en-GB' : 'pt-PT', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    status.textContent = {
-      none: '',
-      saved: en ? 'GitHub data from ' + when : 'Dados do GitHub de ' + when,
-      live: en ? 'GitHub data live' : 'Dados do GitHub em direto',
-      stale: en ? 'GitHub data from ' + when + ' (live refresh unavailable)' : 'Dados do GitHub de ' + when + ' (sem atualização em direto)'
-    }[state];
   }
 
   async function json(url) {
@@ -68,9 +55,7 @@
     // Embedded data renders synchronously, including when opened via file://.
     if (data.username === username && Array.isArray(data.repositories)) {
       applySnapshot(data);
-      state = 'saved';
     }
-    showStatus();
 
     var results = await Promise.allSettled([
       json('https://api.github.com/users/' + username),
@@ -90,16 +75,12 @@
       if (latest.username === username && Number.isInteger(latest.contributions) && latest.contributions >= 0 && Date.parse(latest.updated_at) > syncedAt) {
         count('github-contributions', latest.contributions);
         syncedAt = Date.parse(latest.updated_at);
-        if (state === 'none') state = 'saved';
       }
     }
-    state = profileOK && reposOK ? 'live' : (syncedAt ? 'stale' : 'none');
-    showStatus();
   }
 
   document.addEventListener('langchange', function () {
     Object.keys(shown).forEach(function (id) { count(id, shown[id]); });
-    showStatus();
   });
   load();
 })();

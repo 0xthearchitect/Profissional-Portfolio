@@ -113,7 +113,7 @@ details[open] .arrow { transform: rotate(180deg); }
 .panel { --bg: #0b0a12; --fg: #f2f0ff; --accent: #9c8bff; --frame: #2c2650; background: var(--bg); color: var(--fg); border-radius: 20px; padding: clamp(24px, 3.4vw, 48px); display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 56px; animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
 .panel[hidden] { display: none; }
 .theme-mimic { --bg: #0C0B0E; --fg: #fff; --accent: #51C897; --frame: #fff; outline: 1.5px solid rgba(255, 255, 255, .35); outline-offset: -1.5px; }
-.theme-pocketme { --bg: #1b1b3a; --fg: #f0f0ff; --accent: #8b8bff; --frame: #33335e; }
+.theme-pocketme { --bg: #17171c; --fg: #f2f2f7; --accent: #a398ff; --frame: #2c2c37; }
 .theme-caradbela { --bg: #e8f0fb; --fg: #11233f; --accent: #2672d6; --frame: #c9d8ef; }
 .theme-calma { --bg: #e9e8e4; --fg: #0b0b0c; --accent: #8f1116; --frame: #d3d1cb; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

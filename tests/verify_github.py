@@ -73,7 +73,7 @@ try:
             assert initial['contributions'] == str(actual['contributions']), initial
             assert initial['beatbox'] == f"★ {stars['0xthearchitect/beatbox']}", initial
             if scenario not in ['slow', 'file']:
-                page.wait_for_function("/live|direto|unavailable|sem atualização/.test(document.getElementById('github-status').textContent)")
+                page.wait_for_load_state('networkidle')
             if scenario == 'live':
                 assert page.locator('#github-repositories').inner_text() == '30'
                 assert star_text(page, 'Reinvicta-Tech/caraDBela') == '★ 8'
@@ -82,7 +82,6 @@ try:
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             elif scenario == 'saved':
                 assert page.locator('#github-repositories').inner_text() == str(actual['public_repos'])
-                assert 'sem atualização' in page.locator('#github-status').inner_text()
             elif scenario == 'refresh':
                 assert page.locator('#github-contributions').inner_text() in ['1500', '1 500', '1 500']
             elif scenario == 'english':
