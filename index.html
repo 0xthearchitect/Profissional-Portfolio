@@ -24,7 +24,6 @@
       <a href="#percurso" data-en="Experience">Percurso</a>
       <a href="#projetos" data-en="Projects">Projetos</a>
       <a href="#ferramentas" data-en="Tools">Ferramentas</a>
-      <a href="#escritos" data-en="Writeups">Escritos</a>
       <a href="#contacto" data-en="Contact">Contacto</a>
       <span class="langs mono">
         <button type="button" class="lang" data-lang="pt" aria-pressed="true">PT</button>
@@ -383,48 +382,9 @@
       </div>
     </section>
 
-    <!-- ============ 04 ESCRITOS ============ -->
-    <section class="section wrap" id="escritos">
-      <span class="idx mono">04</span>
-      <div class="section-head">
-        <h2 class="h2" data-en="Writeups">Escritos</h2>
-        <p class="lead" data-en="Machines I've broken into, step by step. No flags, no real IPs — just the technique.">Máquinas em que entrei, passo a passo. Sem flags, sem IPs reais — só a técnica.</p>
-      </div>
-      <ol class="path writes">
-        <li>
-          <details name="escritos">
-            <summary>
-              <span class="yr">THM</span>
-              <span class="who"><b data-en="RootMe">RootMe</b><span data-en="Upload filter bypass · SUID privilege escalation">Bypass de filtro de upload · Escalada por SUID</span></span>
-              <span class="kind mono" data-en="easy">fácil</span>
-              <span class="arrow" aria-hidden="true">↓</span>
-            </summary>
-            <div class="more">
-              <div class="wtext">
-                <p data-en="A Linux box with an unauthenticated upload panel. The blacklist blocked .php, so I renamed the shell to .phtml — an extension Apache still runs as PHP. That gave me a www-data shell; from there, an SUID Python interpreter (found with a search for SUID files) was the way to root.">Uma máquina Linux com um painel de upload sem autenticação. A lista negra bloqueava .php, por isso renomeei a shell para .phtml — uma extensão que o Apache continua a correr como PHP. Isso deu-me uma shell www-data; a partir daí, um interpretador Python com SUID (encontrado à procura de ficheiros SUID) foi o caminho até root.</p>
-                <ol class="wsteps mono">
-                  <li><b>01</b><span data-en="Recon with nmap: SSH and an Apache site.">Reconhecimento com nmap: SSH e um site Apache.</span></li>
-                  <li><b>02</b><span data-en="gobuster finds an unauthenticated upload panel.">gobuster encontra um painel de upload sem autenticação.</span></li>
-                  <li><b>03</b><span data-en="The .php filter is bypassed with a .phtml shell.">O filtro a .php é contornado com uma shell .phtml.</span></li>
-                  <li><b>04</b><span data-en="A netcat listener catches the reverse shell as www-data.">Um listener de netcat apanha a reverse shell como www-data.</span></li>
-                  <li><b>05</b><span data-en="An SUID Python interpreter turns into a root shell.">Um interpretador Python com SUID vira uma shell de root.</span></li>
-                </ol>
-              </div>
-              <dl>
-                <dt class="mono" data-en="platform">plataforma</dt><dd>TryHackMe</dd>
-                <dt class="mono" data-en="category">categoria</dt><dd data-en="Web · Privilege escalation">Web · Escalada de privilégios</dd>
-                <dt class="mono">tools</dt><dd>nmap · gobuster · netcat</dd>
-                <dd class="wlink"><a href="https://tryhackme.com/room/rrootme" target="_blank" rel="noopener" data-en="See the room on TryHackMe">Ver a sala no TryHackMe</a> ↗</dd>
-              </dl>
-            </div>
-          </details>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ 05 PRINCÍPIOS ============ -->
+    <!-- ============ 04 PRINCÍPIOS ============ -->
     <section class="section wrap" id="principios">
-      <span class="idx mono">05</span>
+      <span class="idx mono">04</span>
       <h2 class="h2" data-en="How I work">Como trabalho</h2>
       <ol class="principles">
         <li class="pr p1"><span class="idx mono">01</span><span class="ptext"><span class="u" data-en="Build with intent.">Construir com intenção.</span><img src="assets/brand/triangle.jpg" alt="" width="56" height="56" /></span></li>
@@ -435,10 +395,10 @@
       </ol>
     </section>
 
-    <!-- ============ 06 CONTACTO ============ -->
+    <!-- ============ 05 CONTACTO ============ -->
     <section class="section wrap contact" id="contacto">
       <div class="contact-text">
-        <span class="idx mono">06</span>
+        <span class="idx mono">05</span>
         <h2 class="h2 big" data-en="Let's talk.">Vamos falar.</h2>
         <p class="lead" data-en="Whether it's an opportunity, a collaboration or just a chat about security: drop me a line.">Seja uma oportunidade, uma colaboração ou só uma conversa sobre segurança: escreve-me.</p>
         <div class="actions">
