@@ -184,3 +184,10 @@ html[data-persona="hack"] section#casos[data-only="hack"]{display:block}
 .caseboard .f.fly{transition:none;will-change:transform,z-index}
 .caseboard .f.grab .card,.caseboard .f.grab .foil,.caseboard .f.grab .deb,.caseboard .f.fly .card,.caseboard .f.fly .foil,.caseboard .f.fly .deb{filter:brightness(1)!important}
 .caseboard .is-closed .cover .fr{cursor:grab}
+
+/* listas numeradas das pastas (passos / correções) */
+.caseboard .pg .steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+.caseboard .pg .steps li{counter-increment:s;position:relative;padding:15px 0 15px 50px;border-top:1px solid #b89d86;font-size:20px;line-height:1.4}
+.caseboard .pg .steps li:last-child{border-bottom:1px solid #b89d86}
+.caseboard .pg .steps li::before{content:"0" counter(s);position:absolute;left:0;top:19px;font:500 15px var(--mono);color:#8d2a1b}
+.caseboard .pg h3.sm{font-size:46px;line-height:1.05;margin-bottom:22px}

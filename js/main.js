@@ -5,7 +5,8 @@
 
   /* ---------- Língua (PT por omissão, EN em data-en*) ---------- */
   // The Portuguese text lives in the HTML; English comes from data-en, data-en-alt and data-en-label.
-  var TEXT = [['data-en', null], ['data-en-alt', 'alt'], ['data-en-label', 'aria-label']];
+  // data-en-html keeps inline markup (<b>, <code>) in the translation.
+  var TEXT = [['data-en', null], ['data-en-html', 'html'], ['data-en-alt', 'alt'], ['data-en-label', 'aria-label']];
   var META = {
     pt: { title: 'Samuel Rocha — Cibersegurança e software', desc: 'Samuel Rocha (The Architect). Cibersegurança e software: construo sistemas e testo-os até partirem.' },
     en: { title: 'Samuel Rocha — Cybersecurity & software', desc: 'Samuel Rocha (The Architect). Cybersecurity and software: I build systems and test them until they break.' }
@@ -16,9 +17,10 @@
       var attr = pair[0], target = pair[1];
       document.querySelectorAll('[' + attr + ']').forEach(function (el) {
         var store = attr + '-pt';
-        if (!el.hasAttribute(store)) el.setAttribute(store, target ? (el.getAttribute(target) || '') : el.textContent);
+        var html = target === 'html';
+        if (!el.hasAttribute(store)) el.setAttribute(store, html ? el.innerHTML : target ? (el.getAttribute(target) || '') : el.textContent);
         var value = lang === 'en' ? el.getAttribute(attr) : el.getAttribute(store);
-        if (target) el.setAttribute(target, value); else el.textContent = value;
+        if (html) el.innerHTML = value; else if (target) el.setAttribute(target, value); else el.textContent = value;
       });
     });
     root.lang = lang;
