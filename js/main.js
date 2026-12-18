@@ -35,6 +35,7 @@
 
   /* ---------- Projetos: separadores ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.ptab'));
+  function visibleTabs() { return tabs.filter(function (t) { return t.offsetParent !== null; }); }
   function select(tab, focus) {
     tabs.forEach(function (t) {
       var on = t === tab;
@@ -44,15 +45,68 @@
     });
     if (focus) tab.focus();
   }
-  tabs.forEach(function (tab, i) {
+  tabs.forEach(function (tab) {
     tab.addEventListener('click', function () { select(tab); });
     tab.addEventListener('keydown', function (e) {
-      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      var vis = visibleTabs();
+      var i = vis.indexOf(tab);
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: vis.length - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
-      select(tabs[(to + tabs.length) % tabs.length], true);
+      select(vis[(to + vis.length) % vis.length], true);
     });
   });
+
+  /* ---------- Vida dupla: dev / 0x ---------- */
+  var personaBtn = document.querySelector('.persona-sw');
+  var heroMark = document.querySelector('.hero-mark');
+  var heroGlitch = document.querySelector('.hero-mark-glitch');
+  var GLITCH = { toHack: 'assets/brand/glitch/triangle-glitch-v2-to-orange.gif', toDev: 'assets/brand/glitch/triangle-glitch-v2-to-white.gif' };
+  var GLITCH_MS = 2650; // the two GIFs' real playback length (17 frames each); the switch must wait for it to finish
+  var XOVER_IN_MS = 1100; // the "upside down" warp (vignette/ash/desaturation) builds in before the glitch ends...
+  var XOVER_OUT_MS = 500; // ...and lingers this long after the content swap before settling back
+
+  function applyPersona(p) {
+    root.dataset.persona = p;
+    if (personaBtn) {
+      personaBtn.setAttribute('aria-pressed', String(p === 'hack'));
+      personaBtn.querySelector('i').textContent = p === 'hack' ? '0x' : 'dev';
+    }
+    // a selected tab that just got hidden (e.g. pocketme in hack mode) needs a visible fallback
+    var selected = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0];
+    if (selected && selected.offsetParent === null) {
+      var vis = visibleTabs();
+      if (vis[0]) select(vis[0]);
+    }
+  }
+
+  // The glitch plays first, on the old page; the page itself only switches
+  // the instant the glitch finishes, not alongside it.
+  function setPersona(p) {
+    if (!heroMark || !heroGlitch) { applyPersona(p); return; }
+    heroGlitch.src = p === 'hack' ? GLITCH.toHack : GLITCH.toDev;
+    heroGlitch.hidden = false;
+    heroMark.style.opacity = '0';
+    clearTimeout(setPersona._t1);
+    clearTimeout(setPersona._t2);
+    clearTimeout(setPersona._t3);
+    setPersona._t1 = setTimeout(function () {
+      root.classList.add('xover-on');
+    }, GLITCH_MS - XOVER_IN_MS);
+    setPersona._t2 = setTimeout(function () {
+      applyPersona(p);
+      heroGlitch.hidden = true;
+      heroMark.style.opacity = '1';
+    }, GLITCH_MS);
+    setPersona._t3 = setTimeout(function () {
+      root.classList.remove('xover-on');
+    }, GLITCH_MS + XOVER_OUT_MS);
+  }
+  if (personaBtn) {
+    personaBtn.addEventListener('click', function () {
+      setPersona(root.dataset.persona === 'hack' ? 'dev' : 'hack');
+    });
+  }
 
   /* ---------- Ferramentas: o teclado ---------- */
   var kbd = document.querySelector('.kbd');
@@ -145,13 +199,16 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   var links = {};
-  document.querySelectorAll('.nav a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  document.querySelectorAll('.nav a[href^="#"]').forEach(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    (links[id] = links[id] || []).push(a);
+  });
   if ('IntersectionObserver' in window) {
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        Object.keys(links).forEach(function (id) { links[id].removeAttribute('aria-current'); });
-        if (links[entry.target.id]) links[entry.target.id].setAttribute('aria-current', 'true');
+        Object.keys(links).forEach(function (id) { links[id].forEach(function (a) { a.removeAttribute('aria-current'); }); });
+        if (links[entry.target.id]) links[entry.target.id].forEach(function (a) { a.setAttribute('aria-current', 'true'); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     document.querySelectorAll('main section[id]').forEach(function (section) { spy.observe(section); });
