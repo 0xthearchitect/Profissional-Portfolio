@@ -237,6 +237,51 @@
     document.addEventListener('pointerdown', function () { cursor.classList.add('down'); });
     document.addEventListener('pointerup', function () { cursor.classList.remove('down'); });
     document.documentElement.addEventListener('mouseleave', function () { cursor.classList.remove('on'); });
+
+    // Menus and drags belong to the browser: the page stops getting moves there, so step aside
+    // until the next pointermove instead of leaving a second, frozen cursor behind.
+    ['contextmenu', 'dragstart', 'pointercancel'].forEach(function (type) {
+      document.addEventListener(type, function () { cursor.classList.remove('on'); });
+    });
+    window.addEventListener('blur', function () { cursor.classList.remove('on'); });
+    // Selected text brings up the browser's own mini menu (Edge): while there is a selection the
+    // logo is the real system cursor (assets/brand/cursor.svg), so there is never more than one.
+    document.addEventListener('selectionchange', function () {
+      var s = document.getSelection();
+      root.classList.toggle('tri-native', !!s && !s.isCollapsed);
+    });
+
+    /* No 0x o cursor falha de vez em quando, com a regra do logo em glitch: um fotograma por
+       letra de ARCHITECT, 8 faixas = os 8 bits ASCII da letra, 1 = faixa desviada. */
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var TRI = 'M28.07 242.90L336.07 89.51L384.04 313.70L218.35 280.75L249.94 286.47L380.20 308.37L332.45 91.30L363.33 284.72L380.07 308.25L346.78 290.28L144.30 265.51L131.63 263.52Z';
+      var clips = '', bands = '';
+      for (var b = 0; b < 8; b++) {
+        clips += '<clipPath id="cur-b' + b + '"><rect x="0" y="' + (89 + b * 28.2) + '" width="436" height="28.7"/></clipPath>';
+        bands += '<g><path clip-path="url(#cur-b' + b + ')" d="' + TRI + '"/></g>';
+      }
+      cursor.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 436 436"><defs>' + clips + '</defs>' +
+        '<path fill="#c33a28" d="' + TRI + '"/><path fill="#3fb6a8" d="' + TRI + '"/><g fill="#fff">' + bands + '</g></svg>');
+      var ghosts = cursor.querySelectorAll('svg > path');
+      var rows = cursor.querySelectorAll('svg > g > g');
+      var WORD = 'ARCHITECT';
+      var letter = function (n) {
+        if (n === WORD.length || root.dataset.persona !== 'hack') { cursor.classList.remove('glitch'); return; }
+        var code = WORD.charCodeAt(n), side = n % 2 ? -1 : 1;
+        rows.forEach(function (row, i) { row.setAttribute('transform', 'translate(' + ((code >> (7 - i)) & 1 ? 75 * side : 0) + ' 0)'); });
+        ghosts[0].setAttribute('transform', 'translate(' + -45 * side + ' -22)');
+        ghosts[1].setAttribute('transform', 'translate(' + 45 * side + ' 22)');
+        cursor.classList.add('glitch');
+        setTimeout(letter, 70, n + 1);
+      };
+      var nextGlitch = function () {
+        setTimeout(function () {
+          if (root.dataset.persona === 'hack' && cursor.classList.contains('on')) letter(0);
+          nextGlitch();
+        }, 4000 + Math.random() * 5000);
+      };
+      nextGlitch();
+    }
   }
 
   var saved = 'pt';

@@ -295,7 +295,7 @@ details[open] .arrow { transform: rotate(180deg); }
 }
 @media (max-width: 720px) {
   body { font-size: 17px; }
-  .nav a { display: none; }
+  .nav a, html[data-persona="hack"] nav.nav a[data-only="hack"] { display: none; }
   .section { padding-top: 88px; }
   .gh-facts .push { margin-left: 0; }
   .stats { gap: 24px; }
@@ -334,16 +334,22 @@ details[open] .arrow { transform: rotate(180deg); }
 /* Only on devices with a real mouse; the native cursor stays everywhere else. */
 @media (hover: hover) and (pointer: fine) {
   html.tri-cursor, html.tri-cursor * { cursor: none !important; }
+  html.tri-native, html.tri-native * { cursor: url(../assets/brand/cursor.svg) 4 4, auto !important; }
+  html.tri-native .cursor { visibility: hidden; }
 }
 .cursor { position: fixed; left: 0; top: 0; width: 37px; height: 37px; pointer-events: none; z-index: 1000;
   /* difference: the black of the JPG vanishes, the white triangle inverts what is underneath,
      so it reads on black and on the cream/light panels alike */
   mix-blend-mode: difference; opacity: 0; transition: opacity .2s; will-change: transform; }
 /* turned around its own tip so it leans like a mouse arrow; the tip stays the click point */
-.cursor img { display: block; width: 37px; height: 37px; transform-origin: 2.5px 20.5px; transform: rotate(72deg); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1); }
+.cursor img, .cursor svg { display: block; width: 37px; height: 37px; transform-origin: 2.5px 20.5px; transform: rotate(72deg); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1); }
 .cursor.on { opacity: 1; }
-.cursor.link img { transform: rotate(72deg) scale(1.3); }
-.cursor.down img { transform: rotate(72deg) scale(.8); }
+.cursor.link img, .cursor.link svg { transform: rotate(72deg) scale(1.3); }
+.cursor.down img, .cursor.down svg { transform: rotate(72deg) scale(.8); }
+/* 0x: de vez em quando o triângulo falha (js/main.js) */
+.cursor svg { display: none; overflow: visible; }
+.cursor.glitch img { display: none; }
+.cursor.glitch svg { display: block; }
 
 /* ---------- Vida dupla: mostrar só o conteúdo do modo ativo (par de elementos [data-only]) ---------- */
 /* Fica no fim da folha de estilos de propósito: tem de vencer .stats/.ptab/.btn/li na cascata. */
