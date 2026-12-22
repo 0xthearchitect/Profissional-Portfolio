@@ -10,11 +10,31 @@
   --muted: #bdb79c;
   --dim: #8f8a72;
   --line: rgba(255, 248, 208, .22);
+  --fringe: transparent;
   --pad: clamp(20px, 5vw, 72px);
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --display: 'Lilita One', 'Instrument Sans', sans-serif;
 }
+/* ---------- Vida dupla: dev (por omissão) vs 0x (cibersegurança) ---------- */
+/* Troca só a cor de destaque (nunca o fundo) e um punhado de detalhes tipográficos:
+   mono no menu, prompt na frase de abertura, cantos vivos nos botões, sombra em "glitch". */
+:root[data-persona="hack"] {
+  --cream: #c33a28; --ink: #190d09; --soft: #cfa394; --muted: #a67866; --dim: #7d5c4e;
+  --line: rgba(195, 58, 40, .3); --fringe: #3fb6a8;
+}
+body { transition: background .4s; }
+/* ---------- Cruzamento "mundo invertido": a mesma página a virar-se do avesso, não um corte para outra ---------- */
+.page { transition: filter .5s ease; }
+html.xover-on .page { filter: saturate(.2) contrast(1.2) blur(1.5px); }
+.xover { position: fixed; inset: -60px; pointer-events: none; z-index: 50; opacity: 0; transition: opacity .6s ease; overflow: hidden; }
+html.xover-on .xover { opacity: 1; }
+.xover-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, transparent 25%, #3fb6a8 100%); opacity: .3; mix-blend-mode: screen; }
+.xover-tint { position: absolute; inset: 0; background: var(--cream); mix-blend-mode: screen; opacity: .07; }
+.ash { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--cream); filter: blur(1px); opacity: 0; animation: ash-rise 2.4s ease-in infinite; }
+@keyframes ash-rise { 0% { transform: translateY(0) translateX(0); opacity: 0; } 12% { opacity: .75; } 100% { transform: translateY(-70vh) translateX(var(--dx, 24px)); opacity: 0; } }
+[data-persona="hack"] body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .05;
+  background: repeating-linear-gradient(transparent 0 2px, #000 2px 4px); mix-blend-mode: overlay; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -27,32 +47,53 @@ button { font: inherit; color: inherit; }
 .wrap { max-width: 1440px; margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
 .skip { position: absolute; left: 12px; top: -60px; background: var(--cream); color: var(--ink); padding: 10px 16px; z-index: 10; }
 .skip:focus { top: 12px; }
-/* The triangle logo is a black-background JPG: screen blending drops the black. */
-.brand img, .hero-mark, .contact-mark, .p1 img { mix-blend-mode: screen; display: block; }
+/* The triangle logo: an inline <svg><use> of a <symbol> defined once in <body>, coloured via fill, so it follows --cream.
+   Inline (not a CSS mask-image on an external file) so it still renders when the page is opened as file://. */
+.mark { display: block; fill: var(--cream); transition: fill .4s; }
+.brand .mark { width: 52px; height: 52px; }
 
 /* ---------- Header ---------- */
 .site-header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding-top: 28px; padding-bottom: 12px;
-  /* solid black: the triangle's screen blend needs a black backdrop, and the bar is painted edge to edge */
-  background: #000; box-shadow: 0 0 0 100vmax #000; clip-path: inset(0 -100vmax); transition: padding .3s; }
+  background: #000; box-shadow: 0 0 0 100vmax #000; clip-path: inset(0 -100vmax); transition: padding .3s, border-color .4s; }
 .site-header.stuck { padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); clip-path: inset(0 -100vmax -1px); }
-.site-header.stuck .brand, .site-header.stuck .brand img { width: 40px; height: 40px; }
-.brand, .brand img { transition: width .3s, height .3s; }
+.site-header.stuck .brand, .site-header.stuck .brand .mark { width: 40px; height: 40px; }
+[data-persona="hack"] .site-header { border-bottom: 1px solid var(--line); }
+.brand, .brand .mark { transition: width .3s, height .3s, fill .4s; }
 .nav a[aria-current="true"] { color: var(--cream); }
-.brand { display: block; width: 52px; height: 52px; }
-.nav { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 36px); font-size: 16px; }
+.brand { display: flex; align-items: center; width: 52px; height: 52px; }
+.brandrow { display: flex; align-items: center; }
+
+/* Wordmark no cabeçalho: "The Architect" no dev, versão glitch no 0x */
+.brand { width: auto; height: 50px; }
+.brand .mark { display: none; }
+.brand-wm { display: block; height: 50px; width: auto; }
+.brand-wm-0x { display: none; }
+html[data-persona="hack"] .brand img[data-only="hack"] { display: block; }
+.site-header.stuck .brand, .site-header.stuck .brand .mark { width: auto; height: 50px; }
+.site-header.stuck .brand-wm { height: 50px; }
+.nav { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 36px); font-size: 16px; transition: font-size .3s; }
+[data-persona="hack"] .nav { font-family: var(--mono); font-size: 14px; }
 .nav a { color: var(--muted); text-decoration: none; transition: color .2s; }
 .nav a:hover { color: var(--cream); }
 .langs { display: flex; margin-left: 8px; font-size: 13px; }
 .lang { appearance: none; background: none; border: 0; cursor: pointer; padding: 10px 8px; min-height: 44px; color: #7d7864; }
 .lang[aria-pressed="true"] { color: var(--cream); }
 
+/* ---------- Interruptor dev / 0x ---------- */
+.persona-sw { appearance: none; cursor: pointer; border: 1.5px solid var(--line); border-radius: 999px; width: 58px; height: 28px; position: relative; background: none; padding: 2px; margin-left: 10px; overflow: hidden; transition: border-color .4s; }
+.persona-sw i { position: absolute; top: 2px; left: 2px; width: 25px; height: 22px; border-radius: 999px; transition: transform .25s, background .4s, color .4s; display: flex; align-items: center; justify-content: center; font-size: 10px; font-family: var(--mono); background: var(--cream); color: var(--ink); }
+[data-persona="hack"] .persona-sw i { transform: translateX(26px); }
+
 /* ---------- Buttons ---------- */
 .actions { display: flex; flex-wrap: wrap; gap: 14px; }
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background .2s, color .2s, border-color .2s, border-radius .3s, font-family .3s; }
 .btn-main { background: var(--cream); color: var(--ink); }
 .btn-main:hover { background: #fff; }
+[data-persona="hack"] .btn-main:hover { background: var(--cream); filter: brightness(1.12); }
 .btn-line { border: 1.5px solid rgba(255, 248, 208, .45); }
 .btn-line:hover { border-color: var(--cream); }
+[data-persona="hack"] .btn { border-radius: 0; font-family: var(--mono); font-size: 15px; }
+[data-persona="hack"] .btn-line { border-color: var(--line); }
 
 /* ---------- Hero ---------- */
 .hero { min-height: calc(100vh - 92px); min-height: calc(100svh - 92px); display: grid; grid-template-columns: minmax(0, 820px) minmax(0, 1fr); align-items: center; gap: 24px; padding-bottom: 48px; }
@@ -60,9 +101,18 @@ button { font: inherit; color: inherit; }
 .hero-name { display: flex; flex-direction: column; gap: 20px; }
 /* The wordmark PNG has transparent padding; the negative margins trim it */
 .hero-alias { display: block; width: min(300px, 70%); height: auto; margin: -16px 0 -18px -6px; }
-.hero-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(64px, 9.2vw, 132px); line-height: .95; letter-spacing: .01em; text-shadow: 3px 3px 0 #000, 6px 6px 0 var(--cream); }
+.hero-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(64px, 9.2vw, 132px); line-height: .95; letter-spacing: .01em; text-shadow: 3px 3px 0 #000, 6px 6px 0 var(--cream); transition: text-shadow .4s; }
+[data-persona="hack"] .hero-title, [data-persona="hack"] .h2 { text-shadow: 3px 3px 0 #000, -1.5px 0 var(--fringe), 1.5px 0 var(--cream); }
+.hero-title[data-only="hack"] { white-space: nowrap; font-size: clamp(52px, 8vw, 112px); }
+.tcur { display: inline-block; width: .11em; height: .85em; background: var(--cream); vertical-align: -.08em; margin-left: 4px; animation: tcur-blink 1s steps(1) infinite; }
+@keyframes tcur-blink { 50% { opacity: 0; } }
+.pfx { font-family: var(--mono); color: var(--cream); }
+.curatenote { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: -8px 0 0; }
 .hero-intro { margin: 0; max-width: 580px; font-size: clamp(19px, 1.6vw, 22px); color: var(--soft); }
-.hero-mark { justify-self: center; width: min(436px, 100%); height: auto; }
+.hero-mark-wrap { position: relative; justify-self: center; width: min(436px, 100%); aspect-ratio: 1; }
+.hero-mark { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .2s; }
+/* The GIF canvas is 540 units with the 436-unit logo at (64, 70): scale and offset it so both triangles coincide. */
+.hero-mark-glitch { position: absolute; left: calc(-64 / 436 * 100%); top: calc(-70 / 436 * 100%); width: calc(540 / 436 * 100%); height: calc(540 / 436 * 100%); max-width: none; mix-blend-mode: screen; }
 .hero-where { margin: -20px 0 0; font-size: 14px; color: var(--muted); }
 /* GitHub numbers sit with the projects they measure */
 .gh-facts { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 14px; color: var(--muted); }
@@ -116,6 +166,7 @@ details[open] .arrow { transform: rotate(180deg); }
 .theme-pocketme { --bg: #17171c; --fg: #f2f2f7; --accent: #a398ff; --frame: #2c2c37; }
 .theme-caradbela { --bg: #e8f0fb; --fg: #11233f; --accent: #2672d6; --frame: #c9d8ef; }
 .theme-calma { --bg: #e9e8e4; --fg: #0b0b0c; --accent: #8f1116; --frame: #d3d1cb; }
+.theme-rootme { --bg: #0c0c0c; --fg: var(--soft); --accent: var(--cream); --frame: var(--line); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .panel-id { display: flex; flex-direction: column; gap: 18px; }
 .panel-logo { width: auto; height: 96px; align-self: flex-start; object-fit: contain; }
@@ -223,7 +274,7 @@ details[open] .arrow { transform: rotate(180deg); }
 .contact { flex-direction: row; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: end; padding-bottom: 100px; }
 .contact-text { display: flex; flex-direction: column; gap: 28px; }
 .h2.big { font-size: clamp(64px, 9.2vw, 132px); }
-.contact-mark { width: 380px; height: auto; }
+.contact-mark { width: 380px; aspect-ratio: 1; }
 
 /* ---------- Footer ---------- */
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-top: 24px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
@@ -231,7 +282,7 @@ details[open] .arrow { transform: rotate(180deg); }
 /* ---------- Responsivo ---------- */
 @media (max-width: 1100px) {
   .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 24px; }
-  .hero-mark { grid-row: 1; width: min(260px, 60%); }
+  .hero-mark-wrap { grid-row: 1; width: min(260px, 60%); }
   .panel { grid-template-columns: 1fr; gap: 40px; }
   .path summary { grid-template-columns: 180px minmax(0, 1fr) auto 32px; gap: 20px; }
   .yr { font-size: 46px; }
@@ -244,7 +295,7 @@ details[open] .arrow { transform: rotate(180deg); }
 }
 @media (max-width: 720px) {
   body { font-size: 17px; }
-  .nav a { display: none; }
+  .nav a, html[data-persona="hack"] nav.nav a[data-only="hack"] { display: none; }
   .section { padding-top: 88px; }
   .gh-facts .push { margin-left: 0; }
   .stats { gap: 24px; }
@@ -283,13 +334,31 @@ details[open] .arrow { transform: rotate(180deg); }
 /* Only on devices with a real mouse; the native cursor stays everywhere else. */
 @media (hover: hover) and (pointer: fine) {
   html.tri-cursor, html.tri-cursor * { cursor: none !important; }
+  html.tri-native, html.tri-native * { cursor: url(../assets/brand/cursor.svg) 4 4, auto !important; }
+  html.tri-native .cursor { visibility: hidden; }
 }
 .cursor { position: fixed; left: 0; top: 0; width: 37px; height: 37px; pointer-events: none; z-index: 1000;
   /* difference: the black of the JPG vanishes, the white triangle inverts what is underneath,
      so it reads on black and on the cream/light panels alike */
   mix-blend-mode: difference; opacity: 0; transition: opacity .2s; will-change: transform; }
 /* turned around its own tip so it leans like a mouse arrow; the tip stays the click point */
-.cursor img { display: block; width: 37px; height: 37px; transform-origin: 2.5px 20.5px; transform: rotate(72deg); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1); }
+.cursor img, .cursor svg { display: block; width: 37px; height: 37px; transform-origin: 2.5px 20.5px; transform: rotate(72deg); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1); }
 .cursor.on { opacity: 1; }
-.cursor.link img { transform: rotate(72deg) scale(1.3); }
-.cursor.down img { transform: rotate(72deg) scale(.8); }
+.cursor.link img, .cursor.link svg { transform: rotate(72deg) scale(1.3); }
+.cursor.down img, .cursor.down svg { transform: rotate(72deg) scale(.8); }
+/* 0x: de vez em quando o triângulo falha (js/main.js) */
+.cursor svg { display: none; overflow: visible; }
+.cursor.glitch img { display: none; }
+.cursor.glitch svg { display: block; }
+
+/* ---------- Vida dupla: mostrar só o conteúdo do modo ativo (par de elementos [data-only]) ---------- */
+/* Fica no fim da folha de estilos de propósito: tem de vencer .stats/.ptab/.btn/li na cascata. */
+[data-only="hack"] { display: none; }
+html[data-persona="hack"] [data-only="dev"] { display: none; }
+html[data-persona="hack"] h1[data-only="hack"], html[data-persona="hack"] h2[data-only="hack"], html[data-persona="hack"] p[data-only="hack"] { display: block; }
+html[data-persona="hack"] span.idx[data-only="hack"] { display: inline; }
+html[data-persona="hack"] a.btn[data-only="hack"] { display: inline-flex; }
+html[data-persona="hack"] .nav a[data-only="hack"] { display: inline; }
+html[data-persona="hack"] li[data-only="hack"] { display: list-item; }
+html[data-persona="hack"] .ptab[data-only="hack"] { display: flex; }
+html[data-persona="hack"] ul.stats[data-only="hack"] { display: flex; }

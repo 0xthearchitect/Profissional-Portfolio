@@ -5,7 +5,8 @@
 
   /* ---------- Língua (PT por omissão, EN em data-en*) ---------- */
   // The Portuguese text lives in the HTML; English comes from data-en, data-en-alt and data-en-label.
-  var TEXT = [['data-en', null], ['data-en-alt', 'alt'], ['data-en-label', 'aria-label']];
+  // data-en-html keeps inline markup (<b>, <code>) in the translation.
+  var TEXT = [['data-en', null], ['data-en-html', 'html'], ['data-en-alt', 'alt'], ['data-en-label', 'aria-label']];
   var META = {
     pt: { title: 'Samuel Rocha — Cibersegurança e software', desc: 'Samuel Rocha (The Architect). Cibersegurança e software: construo sistemas e testo-os até partirem.' },
     en: { title: 'Samuel Rocha — Cybersecurity & software', desc: 'Samuel Rocha (The Architect). Cybersecurity and software: I build systems and test them until they break.' }
@@ -16,9 +17,10 @@
       var attr = pair[0], target = pair[1];
       document.querySelectorAll('[' + attr + ']').forEach(function (el) {
         var store = attr + '-pt';
-        if (!el.hasAttribute(store)) el.setAttribute(store, target ? (el.getAttribute(target) || '') : el.textContent);
+        var html = target === 'html';
+        if (!el.hasAttribute(store)) el.setAttribute(store, html ? el.innerHTML : target ? (el.getAttribute(target) || '') : el.textContent);
         var value = lang === 'en' ? el.getAttribute(attr) : el.getAttribute(store);
-        if (target) el.setAttribute(target, value); else el.textContent = value;
+        if (html) el.innerHTML = value; else if (target) el.setAttribute(target, value); else el.textContent = value;
       });
     });
     root.lang = lang;
@@ -35,6 +37,7 @@
 
   /* ---------- Projetos: separadores ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.ptab'));
+  function visibleTabs() { return tabs.filter(function (t) { return t.offsetParent !== null; }); }
   function select(tab, focus) {
     tabs.forEach(function (t) {
       var on = t === tab;
@@ -44,15 +47,68 @@
     });
     if (focus) tab.focus();
   }
-  tabs.forEach(function (tab, i) {
+  tabs.forEach(function (tab) {
     tab.addEventListener('click', function () { select(tab); });
     tab.addEventListener('keydown', function (e) {
-      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      var vis = visibleTabs();
+      var i = vis.indexOf(tab);
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: vis.length - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
-      select(tabs[(to + tabs.length) % tabs.length], true);
+      select(vis[(to + vis.length) % vis.length], true);
     });
   });
+
+  /* ---------- Vida dupla: dev / 0x ---------- */
+  var personaBtn = document.querySelector('.persona-sw');
+  var heroMark = document.querySelector('.hero-mark');
+  var heroGlitch = document.querySelector('.hero-mark-glitch');
+  var GLITCH = { toHack: 'assets/brand/glitch/triangle-glitch-v2-to-orange.gif', toDev: 'assets/brand/glitch/triangle-glitch-v2-to-white.gif' };
+  var GLITCH_MS = 2650; // the two GIFs' real playback length (17 frames each); the switch must wait for it to finish
+  var XOVER_IN_MS = 1100; // the "upside down" warp (vignette/ash/desaturation) builds in before the glitch ends...
+  var XOVER_OUT_MS = 500; // ...and lingers this long after the content swap before settling back
+
+  function applyPersona(p) {
+    root.dataset.persona = p;
+    if (personaBtn) {
+      personaBtn.setAttribute('aria-pressed', String(p === 'hack'));
+      personaBtn.querySelector('i').textContent = p === 'hack' ? '0x' : 'dev';
+    }
+    // a selected tab that just got hidden (e.g. pocketme in hack mode) needs a visible fallback
+    var selected = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0];
+    if (selected && selected.offsetParent === null) {
+      var vis = visibleTabs();
+      if (vis[0]) select(vis[0]);
+    }
+  }
+
+  // The glitch plays first, on the old page; the page itself only switches
+  // the instant the glitch finishes, not alongside it.
+  function setPersona(p) {
+    if (!heroMark || !heroGlitch) { applyPersona(p); return; }
+    heroGlitch.src = p === 'hack' ? GLITCH.toHack : GLITCH.toDev;
+    heroGlitch.hidden = false;
+    heroMark.style.opacity = '0';
+    clearTimeout(setPersona._t1);
+    clearTimeout(setPersona._t2);
+    clearTimeout(setPersona._t3);
+    setPersona._t1 = setTimeout(function () {
+      root.classList.add('xover-on');
+    }, GLITCH_MS - XOVER_IN_MS);
+    setPersona._t2 = setTimeout(function () {
+      applyPersona(p);
+      heroGlitch.hidden = true;
+      heroMark.style.opacity = '1';
+    }, GLITCH_MS);
+    setPersona._t3 = setTimeout(function () {
+      root.classList.remove('xover-on');
+    }, GLITCH_MS + XOVER_OUT_MS);
+  }
+  if (personaBtn) {
+    personaBtn.addEventListener('click', function () {
+      setPersona(root.dataset.persona === 'hack' ? 'dev' : 'hack');
+    });
+  }
 
   /* ---------- Ferramentas: o teclado ---------- */
   var kbd = document.querySelector('.kbd');
@@ -145,13 +201,16 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   var links = {};
-  document.querySelectorAll('.nav a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  document.querySelectorAll('.nav a[href^="#"]').forEach(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    (links[id] = links[id] || []).push(a);
+  });
   if ('IntersectionObserver' in window) {
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        Object.keys(links).forEach(function (id) { links[id].removeAttribute('aria-current'); });
-        if (links[entry.target.id]) links[entry.target.id].setAttribute('aria-current', 'true');
+        Object.keys(links).forEach(function (id) { links[id].forEach(function (a) { a.removeAttribute('aria-current'); }); });
+        if (links[entry.target.id]) links[entry.target.id].forEach(function (a) { a.setAttribute('aria-current', 'true'); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     document.querySelectorAll('main section[id]').forEach(function (section) { spy.observe(section); });
@@ -178,6 +237,51 @@
     document.addEventListener('pointerdown', function () { cursor.classList.add('down'); });
     document.addEventListener('pointerup', function () { cursor.classList.remove('down'); });
     document.documentElement.addEventListener('mouseleave', function () { cursor.classList.remove('on'); });
+
+    // Menus and drags belong to the browser: the page stops getting moves there, so step aside
+    // until the next pointermove instead of leaving a second, frozen cursor behind.
+    ['contextmenu', 'dragstart', 'pointercancel'].forEach(function (type) {
+      document.addEventListener(type, function () { cursor.classList.remove('on'); });
+    });
+    window.addEventListener('blur', function () { cursor.classList.remove('on'); });
+    // Selected text brings up the browser's own mini menu (Edge): while there is a selection the
+    // logo is the real system cursor (assets/brand/cursor.svg), so there is never more than one.
+    document.addEventListener('selectionchange', function () {
+      var s = document.getSelection();
+      root.classList.toggle('tri-native', !!s && !s.isCollapsed);
+    });
+
+    /* No 0x o cursor falha de vez em quando, com a regra do logo em glitch: um fotograma por
+       letra de ARCHITECT, 8 faixas = os 8 bits ASCII da letra, 1 = faixa desviada. */
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var TRI = 'M28.07 242.90L336.07 89.51L384.04 313.70L218.35 280.75L249.94 286.47L380.20 308.37L332.45 91.30L363.33 284.72L380.07 308.25L346.78 290.28L144.30 265.51L131.63 263.52Z';
+      var clips = '', bands = '';
+      for (var b = 0; b < 8; b++) {
+        clips += '<clipPath id="cur-b' + b + '"><rect x="0" y="' + (89 + b * 28.2) + '" width="436" height="28.7"/></clipPath>';
+        bands += '<g><path clip-path="url(#cur-b' + b + ')" d="' + TRI + '"/></g>';
+      }
+      cursor.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 436 436"><defs>' + clips + '</defs>' +
+        '<path fill="#c33a28" d="' + TRI + '"/><path fill="#3fb6a8" d="' + TRI + '"/><g fill="#fff">' + bands + '</g></svg>');
+      var ghosts = cursor.querySelectorAll('svg > path');
+      var rows = cursor.querySelectorAll('svg > g > g');
+      var WORD = 'ARCHITECT';
+      var letter = function (n) {
+        if (n === WORD.length || root.dataset.persona !== 'hack') { cursor.classList.remove('glitch'); return; }
+        var code = WORD.charCodeAt(n), side = n % 2 ? -1 : 1;
+        rows.forEach(function (row, i) { row.setAttribute('transform', 'translate(' + ((code >> (7 - i)) & 1 ? 75 * side : 0) + ' 0)'); });
+        ghosts[0].setAttribute('transform', 'translate(' + -45 * side + ' -22)');
+        ghosts[1].setAttribute('transform', 'translate(' + 45 * side + ' 22)');
+        cursor.classList.add('glitch');
+        setTimeout(letter, 70, n + 1);
+      };
+      var nextGlitch = function () {
+        setTimeout(function () {
+          if (root.dataset.persona === 'hack' && cursor.classList.contains('on')) letter(0);
+          nextGlitch();
+        }, 4000 + Math.random() * 5000);
+      };
+      nextGlitch();
+    }
   }
 
   var saved = 'pt';
