@@ -68,6 +68,29 @@
   var XOVER_IN_MS = 1100; // the "upside down" warp (vignette/ash/desaturation) builds in before the glitch ends...
   var XOVER_OUT_MS = 500; // ...and lingers this long after the content swap before settling back
 
+  // The GIFs play once. Some browsers keep a finished GIF in memory and, when the same URL comes back,
+  // show its last frame (already the new colour) instead of playing it. A fresh blob URL per switch
+  // is a new image every time, so the glitch always starts from the first frame.
+  var glitchData = {};
+  var glitchUrl = '';
+  function loadGlitch(p) {
+    if (!glitchData[p]) {
+      glitchData[p] = fetch(p === 'hack' ? GLITCH.toHack : GLITCH.toDev)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (blob) { glitchData[p].blob = blob; })
+        .catch(function () { delete glitchData[p]; });
+    }
+    return glitchData[p];
+  }
+  function playGlitch(p) {
+    var data = glitchData[p];
+    if (glitchUrl) URL.revokeObjectURL(glitchUrl);
+    glitchUrl = data && data.blob ? URL.createObjectURL(data.blob) : '';
+    // Not downloaded yet: a new query string has the same effect.
+    heroGlitch.src = glitchUrl || (p === 'hack' ? GLITCH.toHack : GLITCH.toDev) + '?t=' + Date.now();
+    heroGlitch.hidden = false;
+  }
+
   function applyPersona(p) {
     root.dataset.persona = p;
     if (personaBtn) {
@@ -86,8 +109,7 @@
   // the instant the glitch finishes, not alongside it.
   function setPersona(p) {
     if (!heroMark || !heroGlitch) { applyPersona(p); return; }
-    heroGlitch.src = p === 'hack' ? GLITCH.toHack : GLITCH.toDev;
-    heroGlitch.hidden = false;
+    playGlitch(p);
     heroMark.style.opacity = '0';
     clearTimeout(setPersona._t1);
     clearTimeout(setPersona._t2);
@@ -105,6 +127,11 @@
     }, GLITCH_MS + XOVER_OUT_MS);
   }
   if (personaBtn) {
+    if (heroMark && heroGlitch) {
+      ['pointerenter', 'focus'].forEach(function (type) {
+        personaBtn.addEventListener(type, function () { loadGlitch('hack'); loadGlitch('dev'); }, { once: true });
+      });
+    }
     personaBtn.addEventListener('click', function () {
       setPersona(root.dataset.persona === 'hack' ? 'dev' : 'hack');
     });
@@ -171,9 +198,25 @@
       var key = kbd.querySelector(sel);
       if (key) key.classList.toggle('down', on);
     };
+    // Linux only releases Caps Lock after the keyup, so while turning it off both of its own events
+    // still say "on". There, each press flips the last known state, and any other event (the mouse,
+    // another key) gives the real one.
+    var linux = /linux/i.test(navigator.platform) && !/android/i.test(navigator.userAgent);
+    var lock = false, held = false;
+    var setLock = function (on) {
+      if (on === lock) return;
+      lock = caps = on;
+      setMode();
+    };
     var sync = function (e) {
       if (typeof e.getModifierState !== 'function') return;
-      caps = e.getModifierState('CapsLock');
+      if (linux && e.key === 'CapsLock') {
+        if (e.type === 'keydown' && !held) setLock(!lock);
+        held = e.type === 'keydown';
+        return;
+      }
+      if (!linux) caps = e.getModifierState('CapsLock');
+      else if (!held) setLock(e.getModifierState('CapsLock'));
       shift = e.shiftKey;
       press('[data-mode-set="build"]', shift);
       setMode();
@@ -184,6 +227,13 @@
     document.addEventListener('keyup', function (e) {
       if (e.key === 'CapsLock' || e.key === 'Shift') sync(e);
     });
+    if (linux) {
+      ['pointermove', 'pointerdown', 'keydown'].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+          if (!held && e.key !== 'CapsLock' && e.key !== 'Shift' && e.getModifierState) setLock(e.getModifierState('CapsLock'));
+        }, { passive: true });
+      });
+    }
     // Clicking the on-screen keys still works: it sets the mode as if Caps Lock had been toggled.
     kbd.addEventListener('click', function (e) {
       var mode = e.target.closest('[data-mode-set]');
@@ -192,7 +242,7 @@
     // Keyboard users keep the focus ring; it is hidden only while the mouse is being used.
     kbd.addEventListener('pointerdown', function () { kbd.classList.add('pointer'); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Tab') kbd.classList.remove('pointer'); });
-    window.addEventListener('blur', function () { shift = false; press('[data-mode-set="build"]', false); setMode(); });
+    window.addEventListener('blur', function () { shift = false; held = false; press('[data-mode-set="build"]', false); setMode(); });
   }
 
   /* ---------- Cabeçalho fixo: compacto ao descer, e marca a secção onde estás ---------- */
